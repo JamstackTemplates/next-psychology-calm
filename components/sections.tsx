@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Approach } from '../content/approaches';
-import { business } from '../content/business';
+import { business, demoLandmark, isAustralianPractice } from '../content/business';
 import { availabilityLabel, type Clinician } from '../content/clinicians';
 import type { CrisisLine } from '../content/crisis';
 import { formatAud, lowestStandardFee, medicareLabel, type FeeItem } from '../content/fees';
@@ -20,11 +20,11 @@ import {
   StoneCairn,
   WaterlineDivider,
 } from './artwork';
-import { AccessIcon, ClockIcon, LampIcon, LocationIcon, MailIcon, PhoneIcon } from './icons';
-import { OpenBadge } from './open-badge';
+import { AccessIcon, LampIcon, LocationIcon, MailIcon, PhoneIcon } from './icons';
+import { EmergencyContact, primaryCrisisLines } from './crisis-contact';
+import { ReceptionHours } from './reception-hours';
 import { SettleRipple } from './settle-ripple';
 import { SiteLink } from './site-link';
-import { TimeZoneNote } from './time-zone-note';
 
 type ChildrenProps = { children: ReactNode };
 
@@ -39,14 +39,19 @@ export function HomeHero({
   secondaryAction,
   availabilitySummary,
 }: {
-  headline: ReactNode;
+  headline: string;
   primaryAction: ReactNode;
   subline: ReactNode;
   secondaryAction: ReactNode;
   availabilitySummary: string;
 }) {
   const headlineType =
-    'font-display text-[clamp(3.9rem,16.5vw,8.75rem)] leading-[0.9] font-light tracking-[-0.03em] max-w-[5.2em] sm:max-w-[8.2em]';
+    'font-display text-[clamp(3.9rem,16.5vw,8.75rem)] leading-[0.9] font-light tracking-[-0.03em] wrap-anywhere max-w-[5.2em] sm:max-w-[8.2em]';
+  const words = headline.split(/\s+/);
+  const accent = Math.floor(words.length / 3);
+  const before = words.slice(0, accent).join(' ');
+  const after = words.slice(accent + 1).join(' ');
+  const displayHeadline = <>{before && `${before} `}<em>{words[accent]}</em>{after && ` ${after}`}</>;
 
   return (
     <section className="hero-horizon relative isolate overflow-hidden">
@@ -55,7 +60,7 @@ export function HomeHero({
         <RangeSilhouette className="absolute inset-x-0 bottom-0 h-[38%] w-full sm:h-[46%]" />
         <HeroJetty className="absolute right-[-5rem] bottom-[-3.5rem] z-10 w-[14rem] sm:right-[-3rem] sm:bottom-[-4.6rem] sm:w-[22rem] lg:w-[24rem]" />
         <div className="wrap relative z-20 pt-[clamp(3.5rem,10vh,7rem)] pb-0">
-          <h1 className={`${headlineType} mb-[-0.14em] text-ink`}>{headline}</h1>
+          <h1 className={`${headlineType} mb-[-0.14em] text-ink`}>{displayHeadline}</h1>
         </div>
       </div>
 
@@ -63,22 +68,20 @@ export function HomeHero({
       <div className="lake-water horizon-line relative">
         <HeroReeds className="absolute right-0 bottom-0 h-40 w-20 -scale-x-100 sm:h-[62%] sm:w-40" />
         <div className="wrap relative z-10 grid pb-14 lg:grid-cols-12 lg:pb-20">
-          <div className="lg:col-span-7">
-            <Reflection className={`${headlineType} h-[0.8em] sm:h-[1.05em]`}>
-              {headline}
-            </Reflection>
+          <Reflection className={`${headlineType} h-[0.8em] sm:h-[1.05em] lg:col-span-full lg:row-start-1`}>
+            {displayHeadline}
+          </Reflection>
 
-            <div className="-mt-[0.4rem] flex flex-wrap items-center gap-x-7 gap-y-3 sm:mt-0">
-              <SiteLink href="/contact/" className="button button-lg">
-                {primaryAction}
-              </SiteLink>
-              <SiteLink href="/clinicians/" className="text-link hidden text-base font-semibold text-ink sm:inline">
-                {secondaryAction}
-              </SiteLink>
-            </div>
+          <div className="-mt-[0.4rem] flex flex-wrap items-center gap-x-7 gap-y-3 sm:mt-0 lg:col-span-7 lg:row-start-2">
+            <SiteLink href="/contact/" className="button button-lg">
+              {primaryAction}
+            </SiteLink>
+            <SiteLink href="/clinicians/" className="text-link hidden text-base font-semibold text-ink sm:inline">
+              {secondaryAction}
+            </SiteLink>
           </div>
 
-          <div className="mt-4 flex justify-center sm:justify-end lg:col-span-5 lg:-mt-12 lg:justify-start">
+          <div className="mt-4 flex justify-center sm:justify-end lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:-mt-12 lg:justify-start">
             <SettleRipple variant="hero" />
           </div>
 
@@ -353,9 +356,9 @@ export function RakedFeesPreview({
                         · {item.minutes} min
                       </span>
                     </p>
-                    <p className="mt-0.5 text-sm text-muted">
+                    {item.id === 'fit-call' || isAustralianPractice ? <p className="mt-0.5 text-sm text-muted">
                       {item.id === 'fit-call' ? item.note : medicareLabel(item.medicare)}
-                    </p>
+                    </p> : null}
                   </div>
                   <p className="font-display text-2xl text-ink sm:text-right">
                     {formatAud(item.price)}
@@ -481,30 +484,27 @@ export function CrisisBand({
         </div>
 
         <div className="lg:col-span-6 lg:pl-10">
-          <dl className="m-0 grid gap-y-6">
-            <div className="border-b border-crisis-line pb-5">
-              <dt className="eyebrow text-crisis-muted">Emergency</dt>
-              <dd className="m-0">
-                <a
-                  href="tel:000"
-                  className="inline-block font-display text-[clamp(4.5rem,10vw,8rem)] leading-[0.95] font-light tracking-[-0.02em] text-crisis-accent underline decoration-crisis-accent/40 decoration-1 underline-offset-[0.12em] hover:decoration-crisis-accent"
-                >
-                  000
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt className="eyebrow text-crisis-muted">Lifeline (24/7)</dt>
-              <dd className="m-0">
-                <a
-                  href="tel:131114"
-                  className="inline-block font-display text-[clamp(3rem,6.4vw,5.25rem)] leading-[1] font-light tracking-[-0.02em] text-crisis-fg underline decoration-crisis-fg/40 decoration-1 underline-offset-[0.14em] hover:decoration-crisis-fg"
-                >
-                  13 11 14
-                </a>
-              </dd>
-            </div>
-          </dl>
+          {primaryCrisisLines.length > 0 ? (
+            <dl className="m-0 grid gap-y-6" aria-label="Urgent contacts in Australia">
+              {primaryCrisisLines.map(line => (
+                <div key={line.id} className={line.id === 'emergency' ? 'border-b border-crisis-line pb-5' : ''}>
+                  <dt className="eyebrow text-crisis-muted">{line.name}</dt>
+                  <dd className="m-0">
+                    <a
+                      href={`tel:${line.tel}`}
+                      className={`inline-block font-display leading-none font-light tracking-[-0.02em] underline decoration-1 underline-offset-[0.12em] ${line.id === 'emergency'
+                        ? 'text-[clamp(4.5rem,10vw,8rem)] text-crisis-accent decoration-crisis-accent/40'
+                        : 'text-[clamp(3rem,6.4vw,5.25rem)] text-crisis-fg decoration-crisis-fg/40'}`}
+                    >
+                      {line.number}
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="max-w-md font-display text-2xl leading-snug"><EmergencyContact /></p>
+          )}
           <SiteLink
             href="/urgent-help/"
             className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-crisis-fg underline decoration-crisis-fg/50 hover:decoration-crisis-fg"
@@ -532,70 +532,58 @@ export function FindUsBand({
   directionsLabel: string;
   enquireLabel: string;
 }) {
+  const { address, hours, locationNote, accessNotes, formattedAddress, mapQuery } = business;
+  if (!address && !hours.length) return null;
+
   return (
     <section className="bg-bg py-16 sm:py-24">
-      <div className="wrap grid items-start gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <ForeshoreMap />
-          <p className="mt-3 text-xs text-muted">
-            Illustrated shoreline guide — {business.landmark}, {business.address.addressLocality}.
-          </p>
-        </div>
+      <div className={`wrap grid items-start gap-10 ${address ? 'lg:grid-cols-2' : ''}`}>
+        {address && <div>
+          {demoLandmark ? <>
+            <ForeshoreMap landmark={demoLandmark} streetAddress={address.streetAddress} />
+            <p className="mt-3 text-xs text-muted">
+              Illustrated shoreline guide — {demoLandmark}, {address.addressLocality}.
+            </p>
+          </> : (
+            <div aria-hidden="true" className="art-hide-print grid min-h-36 place-items-center rounded-[var(--radius-pebble)] bg-surface lg:min-h-72">
+              <StoneCairn className="h-28 w-36" />
+            </div>
+          )}
+        </div>}
 
-        <div className="lg:col-span-6 lg:pl-4">
+        <div className="lg:pl-4">
           <p className="eyebrow">{eyebrow}</p>
           <h2 className="mt-3 font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1] font-light tracking-[-0.02em] text-ink">
             {heading}
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-muted">{business.locationNote}</p>
-
-          <p className="mt-5 flex items-start gap-2.5 text-base font-semibold text-ink">
-            <LocationIcon className="mt-1 h-4 w-4 shrink-0 text-clay" />
-            <span>{business.address.formatted}</span>
-          </p>
-
-          <ul className="mt-4 list-none space-y-2 p-0 text-sm text-muted">
-            {business.accessNotes.map(note => (
-              <li key={note} className="flex items-start gap-2.5">
-                <AccessIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
-                <span>{note}</span>
-              </li>
-            ))}
-          </ul>
-
-          {/* Reception hours (neutral static copy + live browser-only OpenBadge) */}
-          <div className="mt-7 border-t border-line pt-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="eyebrow flex items-center gap-2 text-ink/80">
-                <ClockIcon className="h-4 w-4 text-primary-ink" />
-                <span>Reception &amp; session hours</span>
-              </p>
-              <OpenBadge hours={business.hours} />
-            </div>
-
-            <dl className="mt-3 grid max-w-md grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
-              {business.hoursSummary.map(row => (
-                <div key={row.days} className="contents">
-                  <dt className="font-medium text-ink">{row.days}</dt>
-                  <dd className="text-muted">{row.hours}</dd>
-                </div>
+          {address && <>
+            {locationNote && <p className="mt-3 text-base leading-relaxed text-muted">{locationNote}</p>}
+            <address className="mt-5 flex items-start gap-2.5 text-base font-semibold not-italic text-ink">
+              <LocationIcon className="mt-1 h-4 w-4 shrink-0 text-clay" />
+              <span>{formattedAddress}</span>
+            </address>
+            {accessNotes.length > 0 && <ul className="mt-4 list-none space-y-2 p-0 text-sm text-muted">
+              {accessNotes.map((note, index) => (
+                <li key={index} className="flex items-start gap-2.5">
+                  <AccessIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
+                  <span>{note}</span>
+                </li>
               ))}
-            </dl>
-            <TimeZoneNote />
-          </div>
+            </ul>}
+          </>}
+
+          <ReceptionHours label="Reception & session hours" className="mt-7 max-w-md border-t border-line pt-6" />
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <SiteLink href="/contact/" className="button">
-              {enquireLabel}
-            </SiteLink>
-            <a
-              href={mapDirectionsUrl(business.mapQuery)}
+            <SiteLink href="/contact/" className="button">{enquireLabel}</SiteLink>
+            {mapQuery && <a
+              href={mapDirectionsUrl(mapQuery)}
               target="_blank"
               rel="noopener noreferrer"
               className="button button-quiet"
             >
               {directionsLabel}
-            </a>
+            </a>}
           </div>
         </div>
       </div>
@@ -862,9 +850,7 @@ export function NotFoundScene({
           </SiteLink>
         </div>
         <p className="mt-8 border-t border-line pt-5 text-sm text-muted">
-          If you need immediate support, call{' '}
-          <a href="tel:000" className="text-link font-semibold">000</a> or Lifeline on{' '}
-          <a href="tel:131114" className="text-link font-semibold">13 11 14</a>.
+          <EmergencyContact mentionSupport linkClassName="text-link font-semibold" />
         </p>
       </div>
     </section>
@@ -880,7 +866,7 @@ export function DirectContactBlock({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="eyebrow text-ink/80">Direct email &amp; phone</h2>
+        <h2 className="eyebrow text-ink/80">{business.phone ? 'Direct email & phone' : 'Direct email'}</h2>
         <div className="mt-3 space-y-3">
           <p>
             <a
@@ -892,7 +878,7 @@ export function DirectContactBlock({
             </a>
           </p>
           <div className="flex flex-wrap items-center gap-3">{copyControl}</div>
-          <p className="pt-1">
+          {business.phone && <p className="pt-1">
             <a
               href={`tel:${business.phoneTel}`}
               className="text-link inline-flex items-center gap-2 text-base font-medium"
@@ -900,17 +886,17 @@ export function DirectContactBlock({
               <PhoneIcon className="h-4 w-4 shrink-0" />
               <span>{business.phone}</span>
             </a>
-          </p>
+          </p>}
         </div>
       </div>
 
-      <div className="border-t border-line pt-5">
+      {business.address && <div className="border-t border-line pt-5">
         <h2 className="eyebrow text-ink/80">Where we are</h2>
-        <p className="mt-2.5 flex items-start gap-2 text-sm font-medium text-ink">
+        <address className="mt-2.5 flex items-start gap-2 text-sm font-medium not-italic text-ink">
           <LocationIcon className="mt-0.5 h-4 w-4 shrink-0 text-clay" />
-          <span>{business.address.formatted}</span>
-        </p>
-        <p className="mt-1.5 text-sm text-muted">{business.locationNote}</p>
+          <span>{business.formattedAddress}</span>
+        </address>
+        {business.locationNote && <p className="mt-1.5 text-sm text-muted">{business.locationNote}</p>}
         <p className="mt-2.5">
           <a
             href={mapDirectionsUrl(business.mapQuery)}
@@ -921,23 +907,9 @@ export function DirectContactBlock({
             Get directions
           </a>
         </p>
-      </div>
+      </div>}
 
-      <div className="border-t border-line pt-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="eyebrow text-ink/80">Reception hours</h2>
-          <OpenBadge hours={business.hours} />
-        </div>
-        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-          {business.hoursSummary.map(row => (
-            <div key={row.days} className="contents">
-              <dt className="font-medium text-ink">{row.days}</dt>
-              <dd className="text-muted">{row.hours}</dd>
-            </div>
-          ))}
-        </dl>
-        <TimeZoneNote />
-      </div>
+      <ReceptionHours className="border-t border-line pt-5" />
     </div>
   );
 }

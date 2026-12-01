@@ -1,7 +1,8 @@
-import { business } from '../content/business';
+import { business, feesLabel } from '../content/business';
 import { RippleMark, Shoreline, StoneCairn } from './artwork';
 import { LampIcon, MailIcon, PhoneIcon } from './icons';
-import { OpenBadge } from './open-badge';
+import { EmergencyContact } from './crisis-contact';
+import { ReceptionHours } from './reception-hours';
 import { SiteLink } from './site-link';
 
 export function SiteFooter() {
@@ -16,39 +17,24 @@ export function SiteFooter() {
             <div className="flex items-start gap-4">
               <StoneCairn className="h-14 w-16 shrink-0" />
               <div>
-                <SiteLink href="/" className="inline-flex items-center gap-2 no-underline hover:no-underline">
+                <SiteLink href="/" aria-label={business.name} className="inline-flex flex-wrap items-center gap-2 no-underline hover:no-underline">
                   <RippleMark className="h-5 w-7 shrink-0" />
-                  <span className="font-display text-2xl italic text-ink">{business.wordmark.primary}</span>
-                  <span className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-ink/75">
+                  <span className="font-display text-2xl italic text-ink wrap-anywhere">{business.wordmark.primary}</span>
+                  {business.wordmark.secondary && <span className="text-[0.68rem] font-semibold tracking-[0.18em] uppercase text-ink/75">
                     {business.wordmark.secondary}
-                  </span>
+                  </span>}
                 </SiteLink>
-                <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink/80">
-                  {business.locationNote}
-                </p>
-                <p className="mt-3 text-sm font-medium text-ink">
-                  {business.address.formatted}
-                </p>
+                {business.address && <>
+                  {business.locationNote && <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink/80">{business.locationNote}</p>}
+                  <address className="mt-3 text-sm font-medium not-italic text-ink">{business.formattedAddress}</address>
+                </>}
               </div>
             </div>
           </div>
 
-          <div className="md:col-span-4">
-            <p className="eyebrow text-ink/70">Reception &amp; sessions</p>
-            <dl className="mt-3 space-y-1.5 text-sm">
-              {business.hoursSummary.map(row => (
-                <div key={row.days} className="flex justify-between gap-4 border-b border-line pb-1.5">
-                  <dt className="font-medium text-ink/85">{row.days}</dt>
-                  <dd className="text-ink/80">{row.hours}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-3">
-              <OpenBadge hours={business.hours} />
-            </div>
-          </div>
+          <ReceptionHours label="Reception & sessions" className="md:col-span-4" />
 
-          <div className="md:col-span-3">
+          <div className={business.hours.length ? 'md:col-span-3' : 'md:col-span-7'}>
             <p className="eyebrow text-ink/70">Contact</p>
             <ul className="mt-3 list-none space-y-2.5 p-0 text-sm">
               <li>
@@ -60,7 +46,7 @@ export function SiteFooter() {
                   <span>{business.email}</span>
                 </a>
               </li>
-              <li>
+              {business.phone && <li>
                 <a
                   href={`tel:${business.phoneTel}`}
                   className="inline-flex items-center gap-2 text-ink underline decoration-ink/40 hover:decoration-ink"
@@ -68,13 +54,13 @@ export function SiteFooter() {
                   <PhoneIcon className="h-4 w-4 shrink-0" />
                   <span>{business.phone}</span>
                 </a>
-              </li>
+              </li>}
             </ul>
 
             <nav aria-label="Footer" className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm">
               <SiteLink href="/approaches/" className="text-ink/85 hover:text-ink hover:underline">Approaches</SiteLink>
               <SiteLink href="/clinicians/" className="text-ink/85 hover:text-ink hover:underline">Clinicians</SiteLink>
-              <SiteLink href="/fees/" className="text-ink/85 hover:text-ink hover:underline">Fees &amp; rebates</SiteLink>
+              <SiteLink href="/fees/" className="text-ink/85 hover:text-ink hover:underline">{feesLabel}</SiteLink>
               <SiteLink href="/contact/" className="text-ink/85 hover:text-ink hover:underline">Contact</SiteLink>
               <SiteLink href="/urgent-help/" className="font-semibold text-clay hover:underline">Urgent help</SiteLink>
             </nav>
@@ -86,10 +72,7 @@ export function SiteFooter() {
           <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-ink">
             <LampIcon className="h-4 w-4 shrink-0 text-clay" />
             <span>
-              Not an emergency service. In an emergency call{' '}
-              <a href="tel:000" className="font-semibold underline">000</a>
-              {' · '}Lifeline{' '}
-              <a href="tel:131114" className="font-semibold underline">13 11 14</a>
+              {business.name} is not an emergency service. <EmergencyContact mentionSupport />
             </span>
           </p>
           <SiteLink href="/urgent-help/" className="font-semibold text-ink underline decoration-ink/50 hover:decoration-ink">
@@ -99,7 +82,7 @@ export function SiteFooter() {
 
         {/* Acknowledgement of Country & credit */}
         <div className="mt-6 flex flex-wrap items-baseline justify-between gap-4 border-t border-line pt-6 text-xs text-ink/75">
-          <p className="max-w-2xl leading-relaxed">{business.acknowledgement}</p>
+          {business.acknowledgement && <p className="max-w-2xl leading-relaxed">{business.acknowledgement}</p>}
           <span title="Made with care on jamstacks.net">
             Built with{' '}
             <a className="underline decoration-ink/40 hover:decoration-ink" href="https://jamstacks.net">

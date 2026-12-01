@@ -5,6 +5,7 @@ import { absoluteUrl } from './paths.ts';
 /** MedicalClinic JSON-LD derived from content; no ratings, reviews or testimonials. */
 export function businessStructuredData() {
   const url = absoluteUrl('/');
+  const { address } = business;
   const openingHoursSpecification = business.hours
     .filter(entry => entry.opens && entry.closes)
     .map(entry => ({
@@ -18,20 +19,21 @@ export function businessStructuredData() {
     '@context': 'https://schema.org',
     '@type': 'MedicalClinic',
     name: business.name,
-    description: business.introduction,
+    description: business.description,
     email: business.email,
     ...(business.phone ? { telephone: business.phone } : {}),
     ...(url ? { url } : {}),
     priceRange: business.priceRange,
-    address: {
+    ...(address ? { address: {
       '@type': 'PostalAddress',
-      streetAddress: business.address.streetAddress,
-      addressLocality: business.address.addressLocality,
-      addressRegion: business.address.addressRegion,
-      postalCode: business.address.postalCode,
-      addressCountry: business.address.addressCountry,
-    },
-    openingHoursSpecification,
+      streetAddress: address.streetAddress,
+      addressLocality: address.addressLocality,
+      ...(address.addressRegion ? { addressRegion: address.addressRegion } : {}),
+      ...(address.postalCode ? { postalCode: address.postalCode } : {}),
+      addressCountry: address.addressCountry,
+    } } : {}),
+    ...(business.serviceArea ? { areaServed: business.serviceArea } : {}),
+    ...(openingHoursSpecification.length ? { openingHoursSpecification } : {}),
     employee: clinicians.map(clinician => ({
       '@type': 'Person',
       name: clinician.name,

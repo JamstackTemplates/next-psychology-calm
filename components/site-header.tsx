@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { DarkModeToggle } from 'jamstacks';
-import { business } from '../content/business';
+import { business, feesLabel } from '../content/business';
 import { RippleMark } from './artwork';
 import { LampIcon, MenuIcon } from './icons';
 import { SiteLink } from './site-link';
@@ -10,7 +10,7 @@ import { SiteLink } from './site-link';
 const NAV_ITEMS = [
   { href: '/approaches/', label: 'Approaches' },
   { href: '/clinicians/', label: 'Clinicians' },
-  { href: '/fees/', label: 'Fees & rebates' },
+  { href: '/fees/', label: feesLabel },
   { href: '/contact/', label: 'Contact' },
 ] as const;
 
@@ -41,21 +41,22 @@ export function SiteHeader() {
         {/* Wordmark */}
         <SiteLink
           href="/"
-          className="group inline-flex items-center gap-2.5 no-underline hover:no-underline"
+          className="group inline-flex min-w-0 items-center gap-2.5 no-underline hover:no-underline"
+          aria-label={business.name}
         >
           <RippleMark className="hidden h-7 w-9 shrink-0 min-[400px]:block transition-transform duration-300 group-hover:scale-[1.04]" />
-          <span className="flex flex-col leading-none">
-            <span className="font-display text-[1.3rem] font-normal whitespace-nowrap italic tracking-[-0.01em] text-ink sm:text-[1.5rem]">
+          <span className="flex min-w-0 flex-col leading-none wrap-anywhere">
+            <span className="font-display text-[1.3rem] font-normal italic tracking-[-0.01em] text-ink sm:text-[1.5rem]">
               {business.wordmark.primary}
             </span>
-            <span className="mt-0.5 text-[0.65rem] font-semibold tracking-[0.2em] uppercase text-muted">
+            {business.wordmark.secondary && <span className="mt-0.5 text-[0.65rem] font-semibold tracking-[0.2em] uppercase text-muted">
               {business.wordmark.secondary}
-            </span>
+            </span>}
           </span>
         </SiteLink>
 
         {/* Right group: single semantic primary nav + Urgent help (always visible) + theme toggle + CTA */}
-        <div className="flex items-center gap-1.5 sm:gap-4">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-4">
           <nav aria-label="Main" className="flex items-center">
             {/* Desktop inline nav links */}
             <ul className="hidden list-none items-center gap-6 p-0 m-0 text-[0.9375rem] font-medium text-ink lg:flex">

@@ -40,20 +40,20 @@ export function validatePracticeContent(bundle: PracticeContentBundle): void {
   const { business, approaches, clinicians, fees, reducedFee, crisisLines } = bundle;
 
   // Business basics
-  for (const key of ['name', 'tagline', 'introduction', 'email', 'phone', 'landmark', 'locationNote', 'acknowledgement'] as const) {
+  for (const key of ['name', 'description', 'introduction', 'email'] as const) {
     if (!business[key]?.trim()) throw new Error(`business.${key}: required`);
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(business.email)) {
     throw new Error(`business.email: '${business.email}' is not a valid email address`);
   }
-  if (!DIGITS_ONLY.test(business.phoneTel)) {
-    throw new Error(`business.phoneTel: '${business.phoneTel}' must contain digits only`);
+  if (business.phone && !/^\+?\d{5,32}$/.test(business.phoneTel)) {
+    throw new Error(`business.phoneTel: '${business.phoneTel}' needs a valid telephone number`);
   }
-  if (!business.address.formatted.trim()) {
-    throw new Error('business.address.formatted: required');
+  if (business.address && (!business.address.addressLocality || !/^[A-Z]{2}$/.test(business.address.addressCountry))) {
+    throw new Error('business.address: a published address needs a locality and country code');
   }
-  if (!business.enquiries.title.trim() || !business.enquiries.introduction.trim()) {
-    throw new Error('business.enquiries: title and introduction are required');
+  if (!business.enquiries.introduction.trim()) {
+    throw new Error('business.enquiries: introduction is required');
   }
   if (business.enquiries.usefulToInclude.length === 0) {
     throw new Error('business.enquiries.usefulToInclude: include message guidance');
@@ -61,7 +61,7 @@ export function validatePracticeContent(bundle: PracticeContentBundle): void {
   for (const tip of business.enquiries.usefulToInclude) {
     if (!tip.trim()) throw new Error('business.enquiries.usefulToInclude: empty item');
   }
-  validateHours(business.hours);
+  if (business.hours.length) validateHours(business.hours);
 
   // Approaches
   if (approaches.length === 0) throw new Error('approaches: at least one approach is required');

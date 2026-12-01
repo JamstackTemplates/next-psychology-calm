@@ -2,13 +2,15 @@ import type { Metadata } from 'next';
 import { FeeScheduleTable } from '../../components/fee-schedule';
 import { PageHead } from '../../components/page-head';
 import { PageCta } from '../../components/sections';
+import { feesLabel, isAustralianPractice } from '../../content/business';
 import { fees, formatAud, reducedFee } from '../../content/fees';
 import { absoluteUrl } from '../../lib/paths';
 
 export const metadata: Metadata = {
-  title: 'Fees & rebates',
-  description:
-    'Plain session fees, Medicare rebate eligibility under a GP Mental Health Treatment Plan, private health extras, reduced-fee places and cancellation policy.',
+  title: feesLabel,
+  description: isAustralianPractice
+    ? 'Plain session fees, Medicare rebate eligibility, private health extras, reduced-fee places and cancellation policy.'
+    : 'Session fees, reduced-fee places and the cancellation policy for our practice.',
   alternates: { canonical: absoluteUrl('/fees/') },
 };
 
@@ -18,7 +20,7 @@ export default function FeesPage() {
   return (
     <>
       <PageHead
-        eyebrow="Fees & rebates"
+        eyebrow={feesLabel}
         tone="raked-sand"
         title={
           <>
@@ -27,7 +29,9 @@ export default function FeesPage() {
         }
       >
         <p>
-          All fees are in Australian dollars and GST-free. We set out what each session costs and how rebates work before you get in touch, so there are no surprises.
+          {isAustralianPractice
+            ? 'All fees are in Australian dollars and GST-free. The table explains session costs and rebates.'
+            : 'Prices are shown in AUD. We can answer questions about session costs before you book.'}
         </p>
       </PageHead>
 
@@ -38,12 +42,12 @@ export default function FeesPage() {
           <h2 className="mt-2 mb-8 font-display text-[clamp(1.9rem,3.6vw,2.85rem)] leading-[1.12] font-light text-ink">
             Standard <em>session fees</em>
           </h2>
-          <FeeScheduleTable items={fees} />
+          <FeeScheduleTable items={fees} showRebates={isAustralianPractice} />
         </div>
       </section>
 
       {/* Medicare rebates — three stepping stones */}
-      <section className="border-t border-line bg-bg py-14 sm:py-20">
+      {isAustralianPractice && <section className="border-t border-line bg-bg py-14 sm:py-20">
         <div className="wrap">
           <div className="max-w-2xl">
             <p className="eyebrow">Medicare rebates</p>
@@ -93,12 +97,12 @@ export default function FeesPage() {
             </p>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Private health & Reduced-fee places — unequal 7/5 split */}
       <section className="border-t border-line bg-surface py-14 sm:py-20">
         <div className="wrap grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          {isAustralianPractice && <div className="lg:col-span-7">
             <p className="eyebrow">Private health</p>
             <h2 className="mt-2 font-display text-[clamp(1.8rem,3.2vw,2.5rem)] leading-[1.15] font-light text-ink">
               Extras cover &amp; <em>itemised receipts</em>
@@ -109,9 +113,9 @@ export default function FeesPage() {
             <p className="mt-3 max-w-(--measure) text-base leading-relaxed text-muted">
               We issue an itemised receipt after every session with provider details so you can claim online with your fund. Note that you cannot claim both Medicare and private health for the same session.
             </p>
-          </div>
+          </div>}
 
-          <div className="rounded-[var(--radius-pebble)] bg-bg p-6 sm:p-8 lg:col-span-5">
+          <div className={`rounded-[var(--radius-pebble)] bg-bg p-6 sm:p-8 ${isAustralianPractice ? 'lg:col-span-5' : 'lg:col-span-7'}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="eyebrow">Reduced-fee places</p>
               <span
@@ -171,10 +175,12 @@ export default function FeesPage() {
         eyebrow="Questions about cost?"
         heading={
           <>
-            Ask us about your <em>current gap or reduced-fee places</em>
+            Ask us about <em>{isAustralianPractice ? 'your current gap or reduced-fee places' : 'session costs or reduced-fee places'}</em>
           </>
         }
-        body="We are glad to talk through fees and rebates during your free 15-minute fit call before you decide whether to book."
+        body={isAustralianPractice
+          ? 'We can talk through fees and rebates during your free 15-minute fit call.'
+          : 'We can talk through fees during your free 15-minute fit call.'}
         actionLabel="Make a first enquiry"
       />
     </>

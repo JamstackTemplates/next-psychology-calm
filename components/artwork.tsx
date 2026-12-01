@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ApproachGlyphId } from '../content/approaches';
 import type { BotanicalMotifId, PebbleShapeId } from '../content/clinicians';
 
-/** Small concentric ripple mark paired with the Still Waters wordmark. */
+/** Small concentric ripple mark paired with the practice wordmark. */
 export function RippleMark({ className = 'h-7 w-9' }: { className?: string }) {
   return (
     <svg viewBox="0 0 42 30" className={className} aria-hidden="true">
@@ -378,13 +378,14 @@ export function LostPathArt({ className = 'w-full max-w-4xl' }: { className?: st
   );
 }
 
-/** Illustrated plan of Lake Burley Griffin, Kingston Foreshore path and stone marker. */
-export function ForeshoreMap({ className = 'w-full' }: { className?: string }) {
+/** Illustrated map of the demo office, with labels supplied by the demo content. */
+export function ForeshoreMap({ landmark, streetAddress }: { landmark: string; streetAddress: string }) {
+  const streetName = streetAddress.replace(/^.*,\s*/, '').replace(/^\d+\s+/, '');
   return (
-    <svg viewBox="0 0 520 380" className={`art-hide-print block rounded-[var(--radius-ui)] ${className}`} aria-hidden="true">
+    <svg viewBox="0 0 520 380" className="art-hide-print block w-full rounded-[var(--radius-ui)]" aria-hidden="true">
       {/* Ground sand */}
       <rect width="520" height="380" fill="var(--surface)" />
-      {/* Lake Burley Griffin & Kingston Foreshore water basin */}
+      {/* Water basin */}
       <path
         d="M0 0 H520 V158 C448 164, 396 150, 340 162 C295 172, 270 214, 212 214 C156 214, 134 176, 84 170 C48 166, 22 174, 0 182 Z"
         fill="var(--water)"
@@ -413,7 +414,7 @@ export function ForeshoreMap({ className = 'w-full' }: { className?: string }) {
         strokeLinecap="round"
       />
 
-      {/* Eastlake Parade & nearby streets */}
+      {/* Nearby streets */}
       <g stroke="var(--sand-deep)" strokeWidth="14" strokeLinecap="round" fill="none">
         <path d="M0 282 C136 274, 260 256, 520 244" />
         <path d="M164 274 L178 380" />
@@ -425,7 +426,7 @@ export function ForeshoreMap({ className = 'w-full' }: { className?: string }) {
         <path d="M372 252 L386 380" />
       </g>
 
-      {/* Practice stone marker with concentric ripples on Eastlake Parade */}
+      {/* Practice stone marker with concentric ripples */}
       <g transform="translate(274, 240)">
         <ellipse cx="0" cy="14" rx="34" ry="11" fill="none" stroke="var(--clay)" strokeWidth="1.25" opacity="0.4" />
         <ellipse cx="0" cy="14" rx="20" ry="6.5" fill="none" stroke="var(--clay)" strokeWidth="1.35" opacity="0.72" />
@@ -451,7 +452,7 @@ export function ForeshoreMap({ className = 'w-full' }: { className?: string }) {
         opacity="0.68"
         style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '18px' }}
       >
-        Lake Burley Griffin
+        {landmark}
       </text>
       <text
         x="26"
@@ -468,7 +469,7 @@ export function ForeshoreMap({ className = 'w-full' }: { className?: string }) {
         opacity="0.75"
         style={{ fontFamily: 'var(--font-sans)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.09em' }}
       >
-        EASTLAKE PARADE
+        {streetName.toUpperCase()}
       </text>
       <text
         x="294"
@@ -476,7 +477,7 @@ export function ForeshoreMap({ className = 'w-full' }: { className?: string }) {
         fill="var(--ink)"
         style={{ fontFamily: 'var(--font-display)', fontSize: '15px', fontWeight: 500 }}
       >
-        Suite 3, 9 Eastlake Pde
+        {streetAddress}
       </text>
 
       {/* Simple North mark */}

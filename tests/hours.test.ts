@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { business } from '../content/business.ts';
 import {
   DAYS,
+  hoursSummary,
+  parseOpeningHours,
   openingLabel,
   receptionOpeningLabel,
   validateHours,
@@ -15,8 +16,9 @@ const sampleHours: OpeningHours[] = DAYS.map(day =>
 const atSample = (date: string, zone = 'America/New_York') =>
   openingLabel(sampleHours, zone, new Date(date));
 
+const practiceHours = parseOpeningHours('Mo-Th 08:00–20:00; Fr 08:00–17:00; Sa 09:00–13:00');
 const atPractice = (date: string) =>
-  receptionOpeningLabel(business.hours, 'Australia/Sydney', new Date(date));
+  receptionOpeningLabel(practiceHours, 'Australia/Sydney', new Date(date));
 
 test('opening inclusive, closing exclusive; business zone wins over visitor zone', () => {
   assert.equal(atSample('2026-11-17T13:59:00Z'), 'Closed · opens today at 09:00');
@@ -25,7 +27,7 @@ test('opening inclusive, closing exclusive; business zone wins over visitor zone
   assert.equal(atSample('2026-11-17T14:00:00Z', 'Asia/Tokyo'), 'Closed · opens Wednesday at 09:00');
 });
 
-test('Still Waters Wellbeing opening and closing boundaries in Australia/Sydney', () => {
+test('Parsed reception hours preserve opening and closing boundaries in Australia/Sydney', () => {
   // Friday 12 June 2026 (AEST = UTC+10): 16:59 open, 17:00 closed -> opens Sat 09:00
   assert.equal(atPractice('2026-06-12T06:59:00Z'), 'Reception open now · until 17:00');
   assert.equal(atPractice('2026-06-12T07:00:00Z'), 'Reception closed · opens Sat 09:00');
@@ -70,13 +72,13 @@ test('closed weekdays, week wrap and missing/invalid zones behave safely', () =>
   assert.equal(openingLabel(DAYS.map(day => ({ day })), 'UTC'), 'Closed · see opening hours');
   assert.equal(atSample('2026-11-17T14:00:00Z', ''), 'See opening hours');
   assert.equal(atSample('2026-11-17T14:00:00Z', 'Mars/Base'), 'See opening hours');
-  assert.equal(receptionOpeningLabel(business.hours, '', new Date('2026-06-12T06:59:00Z')), '');
-  assert.equal(receptionOpeningLabel(business.hours, 'Mars/Base', new Date('2026-06-12T06:59:00Z')), '');
+  assert.equal(receptionOpeningLabel(practiceHours, '', new Date('2026-06-12T06:59:00Z')), '');
+  assert.equal(receptionOpeningLabel(practiceHours, 'Mars/Base', new Date('2026-06-12T06:59:00Z')), '');
 });
 
 test('invalid/incomplete/overnight intervals name the weekday to fix', () => {
   assert.doesNotThrow(() => validateHours(sampleHours));
-  assert.doesNotThrow(() => validateHours(business.hours));
+  assert.doesNotThrow(() => validateHours(practiceHours));
   for (const opens of ['24:00', '9:00', '18:00']) {
     assert.throws(
       () => validateHours(sampleHours.map(x => (x.day === 'Tuesday' ? { ...x, opens } : x))),
@@ -88,4 +90,16 @@ test('invalid/incomplete/overnight intervals name the weekday to fix', () => {
     () => validateHours(sampleHours.map(x => (x.day === 'Tuesday' ? { ...x, closes: undefined } : x))),
     /Tuesday/,
   );
+});
+
+test('summary groups matching days and blank office hours leave no status', () => {
+  const hours = parseOpeningHours('Mo 10:00–18:00; Tu 10:00–18:00; Fr 09:00–12:00');
+  assert.deepEqual(hoursSummary(hours), [
+    { days: 'Mon–Tue', hours: '10:00–18:00' },
+    { days: 'Wed–Thu', hours: 'Closed' },
+    { days: 'Fri', hours: '09:00–12:00' },
+    { days: 'Sat–Sun', hours: 'Closed' },
+  ]);
+  assert.deepEqual(hoursSummary(parseOpeningHours('')), []);
+  assert.equal(receptionOpeningLabel([], 'Europe/London'), '');
 });

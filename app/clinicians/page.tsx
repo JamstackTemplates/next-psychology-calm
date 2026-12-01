@@ -11,7 +11,7 @@ import { absoluteUrl } from '../../lib/paths';
 export const metadata: Metadata = {
   title: 'Clinicians',
   description:
-    'Meet the three psychologists and one counsellor at Still Waters Wellbeing on the Kingston Foreshore, Canberra. Filter by approach or current availability.',
+    'Meet the practice’s psychologists and counsellor. Filter by approach or current availability.',
   alternates: { canonical: absoluteUrl('/clinicians/') },
 };
 
@@ -50,7 +50,7 @@ export default function CliniciansPage() {
         </p>
       </PageHead>
 
-      <ClinicianDirectory clinicians={clinicians} approaches={approaches} fees={fees} />
+      <ClinicianDirectory clinicians={clinicians} approaches={approaches} fees={fees.map(({ id, label, price, minutes }) => ({ id, label, price, minutes }))} />
 
       {/* Reassurance & registration note */}
       <section className="border-t border-line bg-bg py-12 sm:py-16">

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ReedsMotif } from '../../components/artwork';
+import { EmergencyContact } from '../../components/crisis-contact';
 import { CopyEmail } from '../../components/copy-email';
 import { PrivacyIcon } from '../../components/icons';
 import { JamstacksSupportForm } from '../../components/jamstacks-support-form';
@@ -30,21 +31,13 @@ export default function ContactPage() {
         art={<ReedsMotif className="h-20 w-52" />}
       >
         <p>
-          For first-appointment enquiries, questions about fit or fees, GP referrals, or waitlist requests. We reply within two business days to arrange a free 15-minute fit call.
+          {business.enquiries.introduction}
         </p>
       </PageHead>
 
       {/* Lamp-marked short crisis strip placed above the form */}
       <CrisisStrip>
-        This form isn’t monitored around the clock. If you need help now, call{' '}
-        <a href="tel:000" className="font-semibold text-crisis-accent underline">
-          000
-        </a>{' '}
-        or Lifeline on{' '}
-        <a href="tel:131114" className="font-semibold text-crisis-fg underline">
-          13 11 14
-        </a>
-        .
+        This form isn’t monitored for emergencies. <EmergencyContact mentionSupport />
       </CrisisStrip>
 
       <section className="bg-bg py-12 sm:py-16">
@@ -72,12 +65,10 @@ export default function ContactPage() {
                     The online enquiry form is not connected in this preview. Please email{' '}
                     <a className="text-link font-semibold" href={`mailto:${business.email}`}>
                       {business.email}
-                    </a>{' '}
-                    or call{' '}
-                    <a className="text-link font-semibold" href={`tel:${business.phoneTel}`}>
-                      {business.phone}
-                    </a>{' '}
-                    during reception hours—it reaches the same inbox.
+                    </a>{business.phone && <> or call{' '}
+                      <a className="text-link font-semibold" href={`tel:${business.phoneTel}`}>{business.phone}</a>
+                      {business.hours.length > 0 && ' during reception hours'}
+                    </>}.
                   </p>
                 </div>
               )}

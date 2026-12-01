@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { approaches } from '../content/approaches.ts';
-import { business } from '../content/business.ts';
+import { business, headline } from '../content/business.ts';
 import { clinicians, openCliniciansSummary } from '../content/clinicians.ts';
-import { crisisLines } from '../content/crisis.ts';
+import { crisisLines, localCrisisLines } from '../content/crisis.ts';
 import { fees, lowestStandardFee, reducedFee } from '../content/fees.ts';
 import { validatePracticeContent, type PracticeContentBundle } from '../content/validate.ts';
 import { businessStructuredData, jsonLd } from '../lib/structured-data.ts';
@@ -21,6 +21,7 @@ function validBundle(): PracticeContentBundle {
 
 test('all shipped practice content passes cross-collection validation', () => {
   assert.doesNotThrow(() => validatePracticeContent(validBundle()));
+  assert.ok(headline.trim());
   assert.equal(approaches.length, 7);
   assert.equal(clinicians.length, 4);
   assert.equal(fees.length, 5);
@@ -144,16 +145,25 @@ test('crisis lines require digit-only tel, emergency 000 and lifeline', () => {
   assert.throws(() => validatePracticeContent(missingLifeline), /required 'lifeline' entry/);
 });
 
+test('urgent help is scoped to the address country and regional line to the ACT', () => {
+  assert.deepEqual(localCrisisLines(null), []);
+  assert.deepEqual(localCrisisLines({ addressCountry: 'GB', addressRegion: '' }), []);
+  assert.deepEqual(localCrisisLines({ addressCountry: 'AU', addressRegion: 'ACT' }), crisisLines);
+  assert.deepEqual(localCrisisLines({ addressCountry: 'AU', addressRegion: 'VIC' }), crisisLines.filter(line => line.id !== 'access-mental-health'));
+});
+
 test('structured data emits MedicalClinic derived from content with no reviews or ratings', () => {
   const schema = businessStructuredData();
   assert.equal(schema['@type'], 'MedicalClinic');
   assert.equal(schema.name, business.name);
   assert.equal(schema.email, business.email);
-  assert.equal(schema.telephone, business.phone);
+  assert.equal(schema.telephone, business.phone || undefined);
+  assert.equal(schema.description, business.description);
   assert.equal(schema.priceRange, '$$');
-  assert.equal(schema.address.addressLocality, 'Kingston');
-  assert.equal(schema.address.addressRegion, 'ACT');
-  assert.equal(schema.openingHoursSpecification.length, 6);
+  assert.equal(schema.address?.addressLocality, business.address?.addressLocality);
+  assert.equal(schema.address?.addressRegion, business.address?.addressRegion || undefined);
+  assert.equal(schema.areaServed, business.serviceArea || undefined);
+  assert.equal(schema.openingHoursSpecification?.length ?? 0, business.hours.filter(entry => entry.opens).length);
   assert.equal(schema.employee.length, clinicians.length);
   assert.deepEqual(
     schema.employee.map(person => ({ name: person.name, jobTitle: person.jobTitle })),

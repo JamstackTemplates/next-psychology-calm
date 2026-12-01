@@ -12,6 +12,7 @@ import {
 import { Shoreline } from '../components/artwork';
 import { approaches } from '../content/approaches';
 import { clinicians, openCliniciansSummary } from '../content/clinicians';
+import { business, demoLandmark, feesLabel, headline, isAustralianPractice } from '../content/business';
 import { fees } from '../content/fees';
 import { absoluteUrl } from '../lib/paths';
 import { businessStructuredData, jsonLd } from '../lib/structured-data';
@@ -24,13 +25,9 @@ export default function HomePage() {
   return (
     <>
       <HomeHero
-        headline={
-          <>
-            Somewhere <em>quiet</em> to&nbsp;begin.
-          </>
-        }
+        headline={headline}
         primaryAction="Make a first enquiry"
-        subline="Counselling and psychology for adults and couples on the Kingston Foreshore. Unhurried sessions, clear fees, and people you can read about before you call."
+        subline={business.introduction}
         secondaryAction="Meet the clinicians"
         availabilitySummary={openCliniciansSummary(clinicians)}
       />
@@ -38,14 +35,20 @@ export default function HomePage() {
       <Shoreline above="var(--water-deep)" below="var(--surface)" variant={0} />
 
       <PracticeQualities eyebrow="What it’s like here">
-        <PracticeQualities.Item step={0} phrase="A waiting room you rarely share.">
-          Appointments are staggered across our rooms so arrivals and departures seldom cross paths, giving you a quiet minute to settle before you sit down.
+        <PracticeQualities.Item step={0} phrase={demoLandmark ? 'A waiting room you rarely share.' : 'Room to take your time.'}>
+          {demoLandmark
+            ? 'Appointments are staggered across our rooms so arrivals and departures seldom cross paths, giving you a quiet minute to settle before you sit down.'
+            : 'Your first enquiry can be brief. We can talk through what to expect before you decide whether to book.'}
         </PracticeQualities.Item>
-        <PracticeQualities.Item step={1} phrase="Soundproofed rooms facing the water.">
-          Each room is acoustically insulated and looks towards Lake Burley Griffin—warm natural timber, soft daylight and no clinical strip lighting.
+        <PracticeQualities.Item step={1} phrase={demoLandmark ? 'Soundproofed rooms facing the water.' : 'A private space to talk.'}>
+          {demoLandmark
+            ? `Each room is acoustically insulated and looks towards ${demoLandmark}—warm natural timber, soft daylight and no clinical strip lighting.`
+            : 'You can ask your clinician how confidentiality works and share what you feel ready to discuss.'}
         </PracticeQualities.Item>
         <PracticeQualities.Item step={2} phrase="In person, or from home by telehealth.">
-          Meet with your clinician on Eastlake Parade or join by secure video from anywhere in Australia, and switch between the two whenever life asks for it.
+          {business.serviceArea
+            ? `Meet with your clinician in person or join by secure video from ${business.serviceArea}.`
+            : 'Ask about in-person and telehealth availability when you enquire.'}
         </PracticeQualities.Item>
       </PracticeQualities>
 
@@ -83,11 +86,13 @@ export default function HomePage() {
         eyebrow="Fees, plainly"
         heading={
           <>
-            Clear fees and <em>Medicare</em> notes
+            Clear fees{isAustralianPractice ? <> and <em>Medicare</em> notes</> : <> for <em>each session</em></>}
           </>
         }
-        fromNote="Standard sessions run for 50 minutes (80 minutes for couples). Medicare rebates apply to eligible psychologist sessions with a GP plan; we confirm your current gap when we reply."
-        ctaLabel="Full fees & rebates"
+        fromNote={isAustralianPractice
+          ? 'Standard sessions run for 50 minutes (80 minutes for couples). Medicare rebates apply to eligible psychologist sessions with a GP plan.'
+          : 'Standard sessions run for 50 minutes (80 minutes for couples). Prices are shown in AUD.'}
+        ctaLabel={feesLabel}
         items={fees}
       />
 
@@ -107,11 +112,13 @@ export default function HomePage() {
         <BeginSteps.Step number="2" title="Have a free 15-minute fit call">
           We reply within two business days to arrange a short phone chat about who might suit and what days work.
         </BeginSteps.Step>
-        <BeginSteps.Step number="3" title="Ask your GP if claiming Medicare">
-          If you are seeing a psychologist and would like a Medicare rebate, ask your GP about a Mental Health Treatment Plan before your first session.
+        <BeginSteps.Step number="3" title={isAustralianPractice ? 'Ask your GP if claiming Medicare' : 'Choose a session that suits you'}>
+          {isAustralianPractice
+            ? 'If you are seeing a psychologist and would like a Medicare rebate, ask your GP about a Mental Health Treatment Plan before your first session.'
+            : 'Ask about the clinician, session format and fees before you book.'}
         </BeginSteps.Step>
         <BeginSteps.Step number="4" title="Come to your first session">
-          Take a breath by the water, come up to Suite 3, and begin at a pace that feels steady for you.
+          We’ll confirm how to find us or join online so you can arrive with time to settle.
         </BeginSteps.Step>
       </BeginSteps>
 
@@ -124,17 +131,21 @@ export default function HomePage() {
             Support is available <em>tonight</em>
           </>
         }
-        note="Still Waters Wellbeing is not a crisis or emergency service. Enquiries and messages are read during reception hours only."
-        moreLabel="See all 24/7 and ACT support lines"
+        note={`${business.name} is not a crisis or emergency service. Messages are not monitored for emergencies.`}
+        moreLabel="See urgent help"
       />
 
       <Shoreline above="var(--crisis-bg)" below="var(--bg)" variant={0} />
 
       <FindUsBand
-        eyebrow="Find us"
+        eyebrow={business.address ? 'Visit the practice' : 'Reception'}
         heading={
           <>
-            On the <em>Kingston Foreshore</em>
+            {business.address
+              ? demoLandmark
+                ? <>On the <em>{business.address.addressLocality} Foreshore</em></>
+                : <>Find us in <em>{business.address.addressLocality}</em></>
+              : <>When to <em>reach us</em></>}
           </>
         }
         directionsLabel="Get directions"

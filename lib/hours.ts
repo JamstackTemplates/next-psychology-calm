@@ -29,6 +29,41 @@ export interface OpeningState {
   nextOpens?: string;
 }
 
+export function parseOpeningHours(schedule: string): OpeningHours[] {
+  if (!schedule.trim()) return [];
+  const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  const hours: OpeningHours[] = DAYS.map(day => ({ day }));
+  for (const entry of schedule.split(';')) {
+    const match = /^([A-Za-z]{2})(?:-([A-Za-z]{2}))? (\d{2}:\d{2})[–-](\d{2}:\d{2})$/.exec(entry.trim());
+    if (!match) throw new Error(`Invalid opening hours: ${entry.trim()}`);
+    const [, start, end, opens, closes] = match;
+    const first = days.indexOf(start);
+    const last = days.indexOf(end ?? start);
+    if (first < 0 || last < first) throw new Error(`Invalid opening days: ${entry.trim()}`);
+    for (let day = first; day <= last; day++) {
+      if (hours[day].opens) throw new Error(`Opening hours repeat ${hours[day].day}`);
+      hours[day] = { day: hours[day].day, opens, closes };
+    }
+  }
+  validateHours(hours);
+  return hours;
+}
+
+/** Group consecutive weekdays with the same reception schedule. */
+export function hoursSummary(hours: readonly OpeningHours[]) {
+  const groups: { from: Day; to: Day; hours: string }[] = [];
+  for (const { day, opens, closes } of hours) {
+    const label = opens && closes ? `${opens}–${closes}` : 'Closed';
+    const previous = groups.at(-1);
+    if (previous?.hours === label) previous.to = day;
+    else groups.push({ from: day, to: day, hours: label });
+  }
+  return groups.map(({ from, to, hours }) => ({
+    days: from === to ? SHORT_DAY[from] : `${SHORT_DAY[from]}–${SHORT_DAY[to]}`,
+    hours,
+  }));
+}
+
 const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
 const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
 
@@ -47,7 +82,7 @@ export function validateHours(hours: readonly OpeningHours[]): void {
 
 /** Resolve current open/closed status in the configured IANA time zone. */
 export function resolveOpeningState(hours: readonly OpeningHours[], timeZone: string, now = new Date()): OpeningState {
-  if (!timeZone) return { status: 'unknown' };
+  if (!timeZone || !hours.length) return { status: 'unknown' };
   validateHours(hours);
   let parts: Intl.DateTimeFormatPart[];
   try {

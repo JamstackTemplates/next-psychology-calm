@@ -1,0 +1,32 @@
+{
+  "domain": "cote-and-vale.example",
+  "values": {
+    "name": "Côté & Vale Wellbeing",
+    "description": "Talking therapy and psychological support for adults and couples in Bristol. Find a clinician, ask about appointments and take the next step at your own pace.",
+    "headline": "Let’s talk. Start here.",
+    "introduction": "When work, relationships or a big change feel hard to untangle, it can help to talk it through. Our Bristol team offers sessions in person and by video.",
+    "email": "reception@cote-and-vale.example",
+    "phone": "+44 117 496 0173",
+    "serviceArea": "England & Wales",
+    "address": {
+      "streetAddress": "Room 4, 18 Portland Square",
+      "addressLocality": "Bristol",
+      "addressRegion": "Avon",
+      "postalCode": "BS2 8SJ",
+      "addressCountry": "GB"
+    },
+    "locationNote": "Look for the blue door beside the courtyard entrance, just off Portland Square.",
+    "accessNotes": "Use the intercom marked Reception to let us know you’ve arrived\nThe entrance and waiting area are on the ground floor\nThere is pay-and-display parking in the square",
+    "hours": {
+      "monday": "09:30–18:30",
+      "tuesday": "09:30–18:30",
+      "wednesday": "09:30–18:30",
+      "thursday": "11:00–16:00",
+      "friday": "11:00–16:00",
+      "saturday": "",
+      "sunday": ""
+    },
+    "acknowledgement": "We thank local community groups and carers who help make our practice a welcoming place.",
+    "timeZone": "Europe/London"
+  }
+}

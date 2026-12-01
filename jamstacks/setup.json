@@ -1,0 +1,498 @@
+{
+  "schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Practice name",
+        "maxLength": 70,
+        "ui": {
+          "autocomplete": "organization"
+        }
+      },
+      "description": {
+        "type": "string",
+        "title": "Site description",
+        "maxLength": 240,
+        "description": "A short description for search results and shared links.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "headline": {
+        "type": "string",
+        "title": "Homepage headline",
+        "maxLength": 120
+      },
+      "introduction": {
+        "type": "string",
+        "title": "Homepage introduction",
+        "maxLength": 320,
+        "description": "The introductory paragraph on the homepage.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "email": {
+        "type": "string",
+        "title": "Public email",
+        "maxLength": 160,
+        "format": "email",
+        "ui": {
+          "autocomplete": "email"
+        }
+      },
+      "phone": {
+        "type": "string",
+        "title": "Public reception phone",
+        "maxLength": 32,
+        "format": "tel",
+        "ui": {
+          "autocomplete": "tel"
+        }
+      },
+      "serviceArea": {
+        "type": "string",
+        "title": "Telehealth service area",
+        "maxLength": 100,
+        "description": "The regions where the practice offers telehealth."
+      },
+      "address": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Practice address",
+        "description": "Leave blank if the practice does not publish an office address.",
+        "additionalProperties": false,
+        "properties": {
+          "streetAddress": {
+            "type": "string",
+            "title": "Street address",
+            "maxLength": 96,
+            "ui": {
+              "autocomplete": "address-line1"
+            }
+          },
+          "addressLocality": {
+            "type": "string",
+            "title": "Town or city",
+            "maxLength": 60,
+            "ui": {
+              "autocomplete": "address-level2"
+            }
+          },
+          "addressRegion": {
+            "type": "string",
+            "title": "State or region",
+            "maxLength": 60,
+            "ui": {
+              "autocomplete": "address-level1"
+            }
+          },
+          "postalCode": {
+            "type": "string",
+            "title": "Postcode or ZIP code",
+            "maxLength": 20,
+            "ui": {
+              "autocomplete": "postal-code"
+            }
+          },
+          "addressCountry": {
+            "type": "string",
+            "title": "Country code",
+            "maxLength": 2,
+            "format": "country-code",
+            "ui": {
+              "autocomplete": "country",
+              "placeholder": "AU"
+            }
+          }
+        },
+        "required": [
+          "streetAddress",
+          "addressLocality",
+          "addressCountry"
+        ]
+      },
+      "locationNote": {
+        "type": "string",
+        "title": "Directions note",
+        "maxLength": 180,
+        "description": "A nearby landmark or detail that helps visitors find the office."
+      },
+      "accessNotes": {
+        "type": "string",
+        "title": "Access and parking notes",
+        "maxLength": 420,
+        "description": "Enter one note per line.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "hours": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Reception hours",
+        "description": "Leave a day blank if reception is closed. Leave the whole schedule blank to hide reception hours.",
+        "additionalProperties": false,
+        "properties": {
+          "monday": {
+            "type": "string",
+            "title": "Monday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "tuesday": {
+            "type": "string",
+            "title": "Tuesday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "wednesday": {
+            "type": "string",
+            "title": "Wednesday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "thursday": {
+            "type": "string",
+            "title": "Thursday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "friday": {
+            "type": "string",
+            "title": "Friday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "saturday": {
+            "type": "string",
+            "title": "Saturday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          },
+          "sunday": {
+            "type": "string",
+            "title": "Sunday",
+            "maxLength": 15,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "09:00–17:00"
+            }
+          }
+        }
+      },
+      "acknowledgement": {
+        "type": "string",
+        "title": "Footer acknowledgement",
+        "maxLength": 210,
+        "description": "An optional acknowledgement to display in the footer.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "timeZone": {
+        "type": "string",
+        "title": "Practice time zone",
+        "maxLength": 100,
+        "format": "time-zone",
+        "ui": {
+          "widget": "time-zone"
+        }
+      }
+    },
+    "required": [
+      "name",
+      "description",
+      "headline",
+      "introduction",
+      "email"
+    ]
+  },
+  "files": {
+    "content/business.ts": "465385a3d7ef5b3f149fde593f4d1411763bfa7028df88fe9b7960fd2caa6508",
+    "site.config.json": "3062def51b28f537e2cc7d94ddb55f2722e3d2392f9ff333089e1081546147c0"
+  },
+  "bindings": {
+    "name": {
+      "file": "site.config.json",
+      "property": "name"
+    },
+    "description": {
+      "file": "site.config.json",
+      "property": "description"
+    },
+    "headline": {
+      "file": "content/business.ts",
+      "find": "\"Somewhere quiet to begin.\"",
+      "format": "tsValue"
+    },
+    "introduction": {
+      "file": "content/business.ts",
+      "find": "\"Counselling and psychology for adults and couples on the Kingston Foreshore. Unhurried sessions, clear fees, and people you can read about before you call.\"",
+      "format": "tsValue"
+    },
+    "email": {
+      "file": "content/business.ts",
+      "find": "\"hello@stillwaterswellbeing.example\"",
+      "format": "tsValue"
+    },
+    "phone": {
+      "file": "content/business.ts",
+      "find": "\"(02) 5550 4127\"",
+      "format": "tsValue"
+    },
+    "serviceArea": {
+      "file": "content/business.ts",
+      "find": "\"Australia\"",
+      "format": "tsValue"
+    },
+    "address": {
+      "file": "content/business.ts",
+      "find": "\"Suite 3, 9 Eastlake Parade\\nKingston\\nACT\\n2604\\nAU\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "(?<streetAddress>[^\\n]*)\\n(?<addressLocality>[^\\n]*)\\n(?<addressRegion>[^\\n]*)\\n(?<postalCode>[^\\n]*)\\n(?<addressCountry>[^\\n]*)",
+        "fields": {
+          "streetAddress": "streetAddress",
+          "addressLocality": "addressLocality",
+          "addressRegion": "addressRegion",
+          "postalCode": "postalCode",
+          "addressCountry": "addressCountry"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "address.streetAddress"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressLocality"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressRegion"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.postalCode"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressCountry"
+            ]
+          }
+        ],
+        "unlessEmpty": [
+          "address.streetAddress"
+        ],
+        "empty": ""
+      }
+    },
+    "locationNote": {
+      "file": "content/business.ts",
+      "find": "\"On the Kingston Foreshore, a short walk from the lake path beside Lake Burley Griffin.\"",
+      "format": "tsValue"
+    },
+    "accessNotes": {
+      "file": "content/business.ts",
+      "find": "\"Step-free entry from Eastlake Parade and lift access to Suite 3\\nA quiet waiting room with staggered appointment times\\nFree 2-hour street parking on Eastlake Parade\"",
+      "format": "tsValue"
+    },
+    "hours": {
+      "file": "content/business.ts",
+      "find": "\"Mo-Th 08:00–20:00; Fr 08:00–17:00; Sa 09:00–13:00\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "Mo-Th (?<earlyWeek>[^;]+); Fr (?<friday>[^;]+); Sa (?<saturday>[^;]+)",
+        "fields": {
+          "monday": "earlyWeek",
+          "tuesday": "earlyWeek",
+          "wednesday": "earlyWeek",
+          "thursday": "earlyWeek",
+          "friday": "friday",
+          "saturday": "saturday"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "hours.monday"
+            ],
+            "prefix": "Mo "
+          },
+          {
+            "fields": [
+              "hours.tuesday"
+            ],
+            "prefix": "Tu "
+          },
+          {
+            "fields": [
+              "hours.wednesday"
+            ],
+            "prefix": "We "
+          },
+          {
+            "fields": [
+              "hours.thursday"
+            ],
+            "prefix": "Th "
+          },
+          {
+            "fields": [
+              "hours.friday"
+            ],
+            "prefix": "Fr "
+          },
+          {
+            "fields": [
+              "hours.saturday"
+            ],
+            "prefix": "Sa "
+          },
+          {
+            "fields": [
+              "hours.sunday"
+            ],
+            "prefix": "Su "
+          }
+        ],
+        "separator": "; "
+      }
+    },
+    "acknowledgement": {
+      "file": "content/business.ts",
+      "find": "\"We acknowledge the Ngunnawal people, Traditional Custodians of the land on which we work.\"",
+      "format": "tsValue"
+    },
+    "timeZone": {
+      "file": "site.config.json",
+      "property": "timeZone"
+    }
+  },
+  "textReplacements": [
+    {
+      "file": "content/business.ts",
+      "find": "\"Somewhere quiet to begin.\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "name"
+      ],
+      "replace": "Make time for yourself."
+    },
+    {
+      "file": "content/business.ts",
+      "find": "\"Counselling and psychology for adults and couples on the Kingston Foreshore. Unhurried sessions, clear fees, and people you can read about before you call.\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "address",
+        "name"
+      ],
+      "replace": "Counselling and psychology for adults and couples. Get to know our clinicians, see how sessions work and find out what to expect before booking."
+    },
+    {
+      "file": "content/business.ts",
+      "find": "\"(02) 5550 4127\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "name"
+      ],
+      "replace": ""
+    },
+    {
+      "file": "content/business.ts",
+      "find": "\"Australia\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "address",
+        "name"
+      ],
+      "replace": ""
+    },
+    {
+      "file": "content/business.ts",
+      "find": "\"Suite 3, 9 Eastlake Parade\\nKingston\\nACT\\n2604\\nAU\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "name"
+      ],
+      "replace": ""
+    },
+    {
+      "file": "content/business.ts",
+      "find": "\"On the Kingston Foreshore, a short walk from the lake path beside Lake Burley Griffin.\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "address",
+        "name"
+      ],
+      "replace": ""
+    },
+    {
+      "file": "content/business.ts",
+      "find": "\"Step-free entry from Eastlake Parade and lift access to Suite 3\\nA quiet waiting room with staggered appointment times\\nFree 2-hour street parking on Eastlake Parade\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "address",
+        "name"
+      ],
+      "replace": ""
+    },
+    {
+      "file": "content/business.ts",
+      "find": "\"We acknowledge the Ngunnawal people, Traditional Custodians of the land on which we work.\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "address",
+        "name"
+      ],
+      "replace": ""
+    },
+    {
+      "file": "content/business.ts",
+      "find": "\"Lake Burley Griffin\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "address",
+        "name"
+      ],
+      "replace": ""
+    }
+  ]
+}

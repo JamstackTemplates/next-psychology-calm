@@ -48,6 +48,19 @@ the existing sections/items/price/availability model; changes such as sold out, 
 should be data edits with actionable content tests. Do not add business content to configuration: the
 Jamstacks provisioner replaces that file wholesale, possibly adding `provisioningId`.
 
+## Jamstacks website setup
+
+The setup form configures the practice name, description, time zone, homepage headline and
+introduction, public email and phone, telehealth service area, address, directions and access notes,
+reception hours and footer acknowledgement. These public details are in `site.config.json` and
+`content/business.ts`. The site groups reception hours from `openingSchedule`. Use a schedule
+such as `Mo-Th 09:00–17:00; Fr 09:00–13:00`, or leave it empty to omit the hours display.
+
+The Australian crisis directory and Medicare information appear for Australian practice addresses.
+The ACT-specific entry appears for ACT addresses. Sites without a published Australian address
+direct people in immediate danger to their local emergency services. Session fees and clinician
+profiles are editable in `content/fees.ts` and `content/clinicians.ts`. The sample fees use AUD.
+
 ## Appearance and optional local-business features
 
 The starter uses system fonts, neutral Tailwind v4 tokens and the published `jamstacks` package's

@@ -1,3 +1,5 @@
+import type { PostalAddress } from './business.ts';
+
 export interface CrisisLine {
   /** Stable URL-safe identifier; emergency and lifeline are required. */
   id: string;
@@ -86,3 +88,10 @@ export const crisisLines: readonly CrisisLine[] = [
     url: 'https://qlife.org.au/',
   },
 ];
+
+/** Scope the Australian directory to a confirmed Australian practice address. */
+export function localCrisisLines(address: Pick<PostalAddress, 'addressCountry' | 'addressRegion'> | null) {
+  if (address?.addressCountry !== 'AU') return [];
+  const inAct = address.addressRegion.toUpperCase() === 'ACT';
+  return crisisLines.filter(line => line.id !== 'access-mental-health' || inAct);
+}

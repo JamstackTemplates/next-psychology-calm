@@ -5,12 +5,12 @@ import { receptionOpeningLabel, resolveOpeningState, type OpeningHours } from '.
 import { site } from '../lib/site';
 
 /**
- * Browser-only reception status pill computed in the configured IANA zone (Australia/Sydney)
+ * Browser-only reception status pill computed in the configured IANA zone
  * and refreshed every minute. Renders nothing in static/no-JS HTML so only the neutral hours table appears.
  */
 export function OpenBadge({
   hours,
-  timeZone = site.timeZone || 'Australia/Sydney',
+  timeZone = site.timeZone,
   className = '',
 }: {
   hours: readonly OpeningHours[];

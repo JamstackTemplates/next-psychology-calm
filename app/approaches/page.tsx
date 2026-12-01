@@ -9,7 +9,7 @@ import { absoluteUrl } from '../../lib/paths';
 export const metadata: Metadata = {
   title: 'Approaches',
   description:
-    'Plain-language explanations of CBT, ACT, Schema Therapy, EMDR, Emotionally Focused Therapy, Narrative Therapy and Mindfulness-based therapy at Still Waters Wellbeing.',
+    'Plain-language explanations of CBT, ACT, Schema Therapy, EMDR, Emotionally Focused Therapy, Narrative Therapy and Mindfulness-based therapy.',
   alternates: { canonical: absoluteUrl('/approaches/') },
 };
 

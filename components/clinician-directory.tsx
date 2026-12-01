@@ -11,7 +11,7 @@ import { SiteLink } from './site-link';
 interface ClinicianDirectoryProps {
   clinicians: readonly Clinician[];
   approaches: readonly Approach[];
-  fees: readonly FeeItem[];
+  fees: readonly Pick<FeeItem, 'id' | 'label' | 'price' | 'minutes'>[];
 }
 
 /**
